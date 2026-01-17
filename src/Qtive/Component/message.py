@@ -8,8 +8,8 @@ from PySide6.QtWidgets import (
     QToolButton,
     QFrame,
 )
-from PySide6.QtCore import Qt, QCoreApplication, QTimer, Signal, QSize, QEvent
-from PySide6.QtGui import QGuiApplication, QIcon
+from PySide6.QtCore import Qt, Signal, QSize, QEvent
+from PySide6.QtGui import QIcon
 from .interfaces import Component, Floating, Interactive
 from ..Props.content import Attributes, Deploy
 from typing import Literal
@@ -48,17 +48,6 @@ class Message(QDialog, Component, Floating, Interactive):
         )
         self.setModal(True)
 
-        for screen in QGuiApplication.screens():
-            screen.geometryChanged.connect(
-                lambda: QTimer.singleShot(500, self.set_size)
-            )
-
-        QCoreApplication.instance().screenAdded.connect(
-            lambda: QTimer.singleShot(500, self.set_size)
-        )
-        QCoreApplication.instance().screenRemoved.connect(
-            lambda: QTimer.singleShot(500, self.set_size)
-        )
         self._first_polish_done = False
         self.installEventFilter(self)
 
@@ -263,6 +252,10 @@ class Message(QDialog, Component, Floating, Interactive):
         if event.key() == Qt.Key_Escape:
             # Mandar un código personalizado
             self.done(3)  # <-- cualquier valor que quieras
+            return
+
+        if event.key() == Qt.Key_Return or event.key() == Qt.Key_Enter:
+            self.done(3 if self._mode == "notification" else 1)
             return
 
         super().keyPressEvent(event)

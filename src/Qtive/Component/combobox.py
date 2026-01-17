@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import QComboBox
-from PySide6.QtCore import Signal, QEvent
+from PySide6.QtCore import Signal, QEvent, QPoint
 from ..Props.visual import Width, Height, AspectRatio, Alignment, FontSize
 from ..Props.content import Attributes, Items, Index
 from ..Props.events import OnClick
@@ -14,6 +14,7 @@ class ComboBox(QComboBox, Component, Static, Interactive):
         Interactive.__init__(self)
         Static.__init__(self)
         self.items = []
+        self.direction = "down"
         self.assign_props(args)
         self._first_polish_done = False
         self.installEventFilter(self)
@@ -79,6 +80,21 @@ class ComboBox(QComboBox, Component, Static, Interactive):
         if onclick := self.props.get("onclick"):
             self.currentIndexChanged.connect(onclick)
 
+        if attrs := self.props.get("attributes", None):
+            if isinstance(attrs, Signal):
+                attrs.connect(self.set_attributes)
+            elif isinstance(attrs, dict):
+                self.set_attributes(attrs)
+
+    def set_attributes(self, properties: dict):
+        for key, value in properties.items():
+            self.setter(key, value)
+
+    def setter(self, attr, value):
+        match attr:
+            case "direction":
+                self.direction = value
+
     def set_current_index(self, index):
         self.blockSignals(True)
         self.setCurrentIndex(index)
@@ -99,3 +115,14 @@ class ComboBox(QComboBox, Component, Static, Interactive):
     def propagate_after_resize(self):
         self.apply_style()
         self.resize_floatings()
+
+    def showPopup(self):
+        super().showPopup()
+        popup = self.view().window()  # el popup real
+        if self.direction == "up":
+            popup_height = popup.height()
+            combo_pos = self.mapToGlobal(self.rect().topLeft())
+            popup.move(combo_pos - QPoint(0, popup_height))
+        else:
+            combo_pos = self.mapToGlobal(self.rect().bottomLeft())
+            popup.move(combo_pos)

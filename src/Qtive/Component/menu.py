@@ -1,23 +1,110 @@
 from PySide6.QtWidgets import (
     QFrame,
+    QListView,
     QVBoxLayout,
     QSizePolicy,
-    QListWidget,
-    QListWidgetItem,
     QAbstractItemView,
+    QStyledItemDelegate,
+    QStyle,
 )
-from PySide6.QtGui import Qt, QFontMetrics
-from PySide6.QtCore import QRect, QPoint, Signal, QEvent
+from PySide6.QtGui import Qt, QFontMetrics, QPainter, QPalette
+from PySide6.QtCore import (
+    QRect,
+    QPoint,
+    Signal,
+    QEvent,
+    QSize,
+    QAbstractListModel,
+    QModelIndex,
+)
 from .interfaces import Component, Interactive, Floating
 from ..Props.visual import FontSize
 from ..Props.content import Attributes, Items, Deploy
 from .helpers import create_font
 
 
+class MenuModel(QAbstractListModel):
+    def __init__(self, items=None, parent=None):
+        super().__init__(parent)
+        self.items = items or []
+
+    def rowCount(self, parent=QModelIndex()):
+        return len(self.items)
+
+    def data(self, index, role):
+        if not index.isValid():
+            return None
+        if role == Qt.DisplayRole:
+            return self.items[index.row()]
+
+    def set_items(self, items):
+        self.beginResetModel()
+        self.items = items
+        self.endResetModel()
+
+
+class MenuItemDelegate(QStyledItemDelegate):
+    HEIGHT_MULTIPLIER = 2.0
+
+    def paint(self, painter: QPainter, option, index):
+        painter.save()
+        painter.setFont(option.font)
+
+        style = option.widget.style()
+        style.drawPrimitive(
+            QStyle.PE_PanelItemViewItem,
+            option,
+            painter,
+            option.widget,
+        )
+
+        try:
+            rect = option.rect
+
+            if option.state & QStyle.State_Selected:
+                painter.setPen(option.palette.color(QPalette.HighlightedText))
+            else:
+                painter.setPen(option.palette.color(QPalette.Text))
+
+            text = index.data(Qt.DisplayRole)
+            if not text:
+                return
+
+            base = QFontMetrics(option.font).height()
+            h_margin = int(base * 0.6)
+
+            x = rect.x() + h_margin
+            y = rect.y() + int((rect.height() - base) / 2)
+            w = rect.width() - (h_margin * 2)
+            fm = painter.fontMetrics()
+
+            text_rect = QRect(x, y, w, base)
+            elided = fm.elidedText(
+                text,
+                Qt.ElideRight,
+                text_rect.width(),
+            )
+
+            painter.drawText(
+                text_rect,
+                Qt.AlignLeft | Qt.AlignVCenter,
+                elided,
+            )
+
+        finally:
+            painter.restore()
+
+    def sizeHint(self, option, index):
+        fm = option.fontMetrics
+        height = int(fm.height() * self.HEIGHT_MULTIPLIER)
+        return QSize(option.rect.width(), height)
+
+
 class Menu(QFrame, Component, Floating, Interactive):
     def __init__(self, *args):
         self.position = "bottom"
         self.direction = "down"
+        self.items_to_show = 6
         self.items = []
         self.callback = None
         self.larger_item = ""
@@ -29,9 +116,16 @@ class Menu(QFrame, Component, Floating, Interactive):
         self.setWindowFlags(Qt.Popup | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.hide()
-        self.list = QListWidget(self)
+        self.list = QListView(self)
+        self.list.setItemDelegate(MenuItemDelegate(self.list))
         self.list.setSelectionMode(QAbstractItemView.SingleSelection)
-        self.list.itemClicked.connect(lambda i: self.on_click(i))
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.list.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
+        self.list.clicked.connect(self.on_click_index)
+
+        self.model = MenuModel()
+        self.list.setModel(self.model)
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.list)
@@ -100,39 +194,50 @@ class Menu(QFrame, Component, Floating, Interactive):
                 self.position = value
             case "direction":
                 self.direction = value
+            case "n_items":
+                self.items_to_show = value
 
     def add_items(self, items: list[str]):
         self.items = items
-        self.list.clear()
-        for label in items:
-            self.larger_item = (
-                label if len(label) > len(self.larger_item) else self.larger_item
-            )
-            QListWidgetItem(label, self.list)
+        self.larger_item = max(items, key=len, default="")
+        self.model.set_items(items)
         self.set_size_by_items()
 
-    def on_click(self, item: QListWidgetItem):
-        index = self.list.indexFromItem(item).row()
+    def on_click_index(self, index):
+        row = index.row()
         self.close()
         if self.callback:
-            self.callback(index)
+            self.callback(row)
             self.callback = None
 
     def set_size_by_items(self):
         if not self.context:
             return
+
         font = create_font(self, self.font_size)
         self.list.setFont(font)
+
         rows = len(self.items)
-        if rows == 0:
-            total_height = 0
-        elif rows <= 6:
-            total_height = sum(QFontMetrics(font).height() + 2 for i in range(rows))
+        visible_rows = min(rows, self.items_to_show)
+
+        if rows > 0:
+            row_height = self.list.sizeHintForRow(0)
         else:
-            total_height = (QFontMetrics(font).height() + 2) * 6
-        width = int(QFontMetrics(font).horizontalAdvance(self.larger_item) * 1.4)
-        self.list.setFixedSize(width, total_height)
-        self.setFixedSize(width, total_height)
+            row_height = QFontMetrics(font).height()
+
+        total_height = row_height * visible_rows
+
+        self.list.setVerticalScrollBarPolicy(
+            Qt.ScrollBarAsNeeded if rows > self.items_to_show else Qt.ScrollBarAlwaysOff
+        )
+
+        fm = QFontMetrics(font)
+        text_width = fm.horizontalAdvance(self.larger_item)
+        padding = row_height * 2
+        width = text_width + padding
+
+        self.list.setFixedSize(width, total_height + 2)
+        self.setFixedSize(width, total_height + 2)
 
     def deploy(self, data: dict):
         pos = data.get("pos")
@@ -142,12 +247,7 @@ class Menu(QFrame, Component, Floating, Interactive):
             parent_rect: QRect = self.anchor.geometry()
             global_pos: QPoint = self.anchor.mapToGlobal(QPoint(0, 0))
         else:
-            parent_rect: QRect = QRect(
-                0,
-                0,
-                0,
-                0,
-            )
+            parent_rect: QRect = QRect(0, 0, 0, 0)
             global_pos: QPoint = self.anchor.mapToGlobal(pos)
 
         x, y = global_pos.x(), global_pos.y()
