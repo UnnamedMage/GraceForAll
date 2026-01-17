@@ -1,4 +1,5 @@
 DARK_THEME = {
+    "mode": "dark",
     "secondaryColor": "#1d1d1d",
     "secondaryLightColor": "#202020",
     "secondaryDarkColor": "#2b2b2b",
@@ -10,6 +11,7 @@ DARK_THEME = {
 }
 
 LIGHT_THEME = {
+    "mode": "light",
     "secondaryColor": "#e5e5e5",
     "secondaryLightColor": "#f3f3f3",
     "secondaryDarkColor": "#fbfbfb",

@@ -1,11 +1,16 @@
 from jinja2 import Environment
-from pathlib import Path
-from .helpers import filter_opacity, filter_density, filter_darker, filter_lighter
+from .helpers import (
+    get_template,
+    filter_opacity,
+    filter_density,
+    filter_darker,
+    filter_lighter,
+)
 from .themes import THEMES
 from PySide6.QtWidgets import QApplication
 
-CURRENT_DIR = Path(__file__).parent
-TEMPLATE_PATH = CURRENT_DIR / "template.qss.j2"
+
+TEMPLATE_PATH = get_template()
 
 
 class ThemeGenerator:

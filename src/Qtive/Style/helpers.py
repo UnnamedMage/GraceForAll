@@ -1,4 +1,13 @@
 from PySide6.QtWidgets import QApplication
+import sys
+from pathlib import Path
+
+
+def get_template():
+    if getattr(sys, "frozen", False):
+        base_dir = Path(sys._MEIPASS)
+        return base_dir.joinpath("Qtive", "Style", "template.qss.j2")
+    return Path(__file__).parent / "template.qss.j2"
 
 
 def filter_opacity(color: str, alpha: float):

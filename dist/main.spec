@@ -62,5 +62,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=str(project_path / 'assets' / 'design' /'GraceForAll.ico'),
+    icon=str(project_path / 'assets' / 'icons' /'GraceForAll.ico'),
 )

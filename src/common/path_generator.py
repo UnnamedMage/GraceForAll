@@ -43,7 +43,7 @@ class PlatformPaths:
         if getattr(sys, "frozen", False):  # Ejecutable empaquetado
             match goto:
                 case "intern":
-                    base_dir = sys._MEIPASS  # type: ignore
+                    base_dir = Path(sys._MEIPASS)  # type: ignore
                 case "approot":
                     base_dir = Path(sys.executable).parent
                 case "appdata":
