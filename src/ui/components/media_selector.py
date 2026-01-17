@@ -12,6 +12,7 @@ from ...Qtive.Props.events import OnClick, OnDoubleClick
 
 
 def create_tumb(path, size):
+    size = int(size)
     if path.lower().endswith((".png", ".jpg", ".jpeg", ".bmp", ".webp")):
         pixmap = QPixmap(path)
     elif path.lower().endswith((".mp4", ".avi", ".mkv", ".mov", ".wmv", ".gif")):
@@ -70,11 +71,21 @@ class MediaSelector(QListWidget, Component, Static, Interactive):
         self._resize_timer.timeout.connect(self.refresh_list)
 
         self.setViewMode(QListWidget.IconMode)
+        self.setResizeMode(QListWidget.Adjust)
+        self.setMovement(QListWidget.Static)
+
         self.setDragEnabled(False)
         self.setAcceptDrops(False)
         self.setDragDropMode(QAbstractItemView.NoDragDrop)
         self.setDefaultDropAction(Qt.IgnoreAction)
         self.setEditTriggers(QAbstractItemView.NoEditTriggers)
+
+        self.setViewportMargins(5, 5, 5, 5)
+
+        self.setWrapping(True)
+        self.setWordWrap(True)
+        self.setTextElideMode(Qt.ElideRight)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
         self.assign_props(args)
         self._first_polish_done = False
@@ -168,26 +179,45 @@ class MediaSelector(QListWidget, Component, Static, Interactive):
 
         self.clear()
 
-        icon_size = int((self.width() - 14) / 3.332)
+        # Calcular tamaño considerando márgenes y espaciado
+        # Para 3 items por fila, restamos márgenes y dividimos entre 3
+        available_width = (
+            self.width()
+            - self.viewportMargins().left()
+            - self.viewportMargins().right()
+            - 14
+        )
+
+        # Calcular tamaño de icono: (ancho disponible - (2 * espaciado)) / 3
+        # El 2 es porque hay espaciado entre 3 items (2 espacios)
+
+        # Ajustar gridSize para incluir texto
+        grid_size = int(available_width / 3.17)
+        icon_size = int(grid_size * 0.8)  # Espacio extra para el texto
+        self.setGridSize(QSize(grid_size, grid_size))
         self.setIconSize(QSize(icon_size, icon_size))
 
         if self.default:
             icon = create_tumb("default", icon_size)
             item = QListWidgetItem(icon, self.default)
+            item.setTextAlignment(Qt.AlignCenter)
             item.setData(Qt.UserRole, "default")
+            item.setSizeHint(self.gridSize())  # IMPORTANTE: Forzar tamaño uniforme
             self.addItem(item)
 
         for path in self._paths:
             if not os.path.exists(path):
                 continue
-            name = os.path.basename(path)
 
+            name = os.path.basename(path)
             if len(name) > 12:
                 name = name[:12] + "..."
 
             if icon := create_tumb(path, icon_size):
                 item = QListWidgetItem(icon, name)
+                item.setTextAlignment(Qt.AlignCenter)
                 item.setData(Qt.UserRole, path)
+                item.setSizeHint(self.gridSize())  # IMPORTANTE: Forzar tamaño uniforme
                 self.addItem(item)
 
     def set_size(self, size):

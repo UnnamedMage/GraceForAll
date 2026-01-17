@@ -3,6 +3,7 @@ from sqlalchemy.orm import declarative_base
 from sqlalchemy.schema import CreateTable
 from src.core.domain import VerseRepository, Verse
 from src.common import get_platform_path
+import shutil
 
 Base_verse = declarative_base()
 
@@ -10,9 +11,18 @@ Base_verse = declarative_base()
 class SQLiteVerseRepository(VerseRepository):
     def __init__(self):
         self._db_path = get_platform_path("appdata", "databases", "verses.db")
-        self._db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._verify()
         self.engine = create_engine(f"sqlite:///{self._db_path}")
         self.table = lambda name: Table(name, MetaData(), autoload_with=self.engine)
+
+    def _verify(self):
+        if self._db_path.exists():
+            return
+        self._db_path.parent.mkdir(parents=True, exist_ok=True)
+
+        default = get_platform_path("approot", "databases", "verses.db")
+
+        shutil.copy2(default, self._db_path)
 
     def import_bible_version(self, db_path):
         try:
