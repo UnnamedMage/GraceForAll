@@ -186,7 +186,7 @@ def Search():
                         Menu(
                             deploy(vr.bible_selector.menu),
                             items(vr.bible_selector.avalible_items),
-                            attributes({"direction": "left"}),
+                            attributes({"direction": "right"}),
                         ),
                     ),
                 ),

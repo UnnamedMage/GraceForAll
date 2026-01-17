@@ -91,7 +91,7 @@ def Onlive():
             ),
             ToolButton(
                 alignment("right"),
-                text("Mostrar"),
+                text(oc.btns.secondary_text),
                 on_click(oc.altern_secondary),
                 attributes(oc.btns.secondary_attrs),
                 tooltip(*TOOLTIPS["onlive.show"]),

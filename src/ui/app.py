@@ -27,6 +27,7 @@ class App(BaseApp):
         self.mainvm.window.minimize.connect(self.mainview.showMinimized)
         self.mainvm.window.restore.connect(self.mainview.toggle_size)
         self.mainvm.window.move.connect(self.mainview.move_window)
+        self.mainvm.window.shortcut.connect(self.mainview.add_shortcut)
         self.mainvm.app.song_editor.connect(self.launch_song_editor)
 
         self.sevm = SongEditorVM(self.factory)

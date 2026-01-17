@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QMainWindow, QSizePolicy, QWidget
 from PySide6.QtCore import Qt, QPoint, QCoreApplication, QTimer, Signal
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QGuiApplication, QShortcut, QKeySequence
 from .interfaces import Component, Floating, Static
 from ..Props.visual import Height, Width, AspectRatio, Orientation, Margins, Spacing
 from .helpers import separate_size, Context
@@ -27,6 +27,7 @@ class Window(QMainWindow, Component):
     def __init__(self, *args):
         self.base_args = []
         self.base_things = []
+        self.shortcuts = []
         self._avalible_geometry = None
         self._contract_size = None
         self._fixed_mode = False
@@ -205,3 +206,8 @@ class Window(QMainWindow, Component):
     def closeEvent(self, event):
         self.on_close.emit()
         event.accept()
+
+    def add_shortcut(self, key, callback):
+        sc = QShortcut(QKeySequence(key), self)
+        sc.activated.connect(callback)
+        self.shortcuts.append(sc)

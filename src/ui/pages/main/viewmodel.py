@@ -12,6 +12,7 @@ from ...utils.constants import (
     FAMILIES,
     BG_IMAGE_EXTENSIONS,
     BG_VIDEO_EXTENSIONS,
+    BIBLES,
 )
 import unicodedata
 import os
@@ -39,7 +40,14 @@ class MainViewModel(BaseVM):
             },
         )
         self.register(
-            "window", {"move": QPoint, "close": (), "restore": (), "minimize": ()}
+            "window",
+            {
+                "move": QPoint,
+                "close": (),
+                "restore": (),
+                "minimize": (),
+                "shortcut": (str, object),
+            },
         )
         self.register("view", {"message": dict})
 
@@ -79,6 +87,11 @@ class MainViewModel(BaseVM):
         self.pc.refresh()
 
     def on_start(self):
+        self.window.shortcut.emit("Ctrl+A", self.open_schedule)
+        self.window.shortcut.emit("Ctrl+N", self.new_schedule)
+        self.window.shortcut.emit("Ctrl+G", lambda: self.save_schedule(False))
+        self.window.shortcut.emit("Ctrl+Shift+G", lambda: self.save_schedule(True))
+        self.window.shortcut.emit("Ctrl+C", lambda: self.app.song_editor.emit(""))
         self.oc.altern_secondary()
 
     def _message(self, title="", text="", callback=None):
@@ -170,6 +183,7 @@ class OnliveController(BaseVM):
                 "black_attrs": dict,
                 "bg_attrs": dict,
                 "secondary_attrs": dict,
+                "secondary_text": str,
             },
         )
         self.BASE_STATE = {
@@ -486,9 +500,11 @@ class OnliveController(BaseVM):
             elif task == "secondary":
                 if self.state["secondary"]:
                     self.btns.secondary_attrs.emit({"checked": True})
+                    self.btns.secondary_text.emit("Ocultar")
                     self.state["task"] = None
                     return
                 self.btns.secondary_attrs.emit({"checked": False})
+                self.btns.secondary_text.emit("Mostrar")
             elif task == "blank":
                 self.projector.text.emit("", True)
                 self.projector.bg.emit("")
@@ -523,8 +539,7 @@ class OnliveController(BaseVM):
 
         if not (last_element.get("type") == "verse" and new_element["type"] == "verse"):
             self.projector.text.emit("", True)
-
-        self._change_bg(last_element)
+            self._change_bg(last_element)
 
         style: dict = self.state["slide_style"] | new_element.get("slide_style")
         style.update({"immediate": False})
@@ -814,8 +829,7 @@ class PreviewController(BaseVM):
 
         if not (last_element.get("type") == "verse" and new_element["type"] == "verse"):
             self.projector.text.emit("")
-
-        self._change_bg(last_element)
+            self._change_bg(last_element)
 
         style: dict = self.state["slide_style"] | new_element.get("slide_style")
         style.update({"immediate": False})
@@ -1514,7 +1528,10 @@ class VerseRepertory(BaseVM):
 
     def version_for_select(self):
         avalible_bibles = [b for b in self.bibles if b != self.bible_selected]
-        avalible_version = [b["version"] for b in avalible_bibles]
+        avalible_bibles.sort(key=lambda b: BIBLES.get(b["version"], b["version"]))
+        avalible_version = [
+            f"{BIBLES[b['version']]}({b['version']})" for b in avalible_bibles
+        ]
 
         def chose(index):
             self.bible_selected = avalible_bibles[index]
