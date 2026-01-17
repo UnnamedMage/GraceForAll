@@ -1,4 +1,4 @@
-from ....Qtive.Component import Dialog, Frame, Spacer, ToolButton, TableView, Message
+from ....Qtive.Component import Dialog, Frame, Spacer, ToolButton, ListView, Message
 from ....Qtive.Props import (
     height,
     orientation,
@@ -27,9 +27,8 @@ def OpenManager():
         Frame(
             spacing(5),
             margins(5, 5, 5, 5),
-            TableView(
+            ListView(
                 items(vm.schedules_list.items),
-                attributes({"stretch": [1, 0], "selection_mode": "row"}),
                 on_click(vm.schedule_selected),
                 on_double_click(vm.send_schedule),
                 font_size(6),

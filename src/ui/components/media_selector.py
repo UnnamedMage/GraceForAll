@@ -65,6 +65,7 @@ class MediaSelector(QListWidget, Component, Static, Interactive):
         Interactive.__init__(self)
         self._paths = []
         self.default = None
+        self._first_visible = False
 
         self._resize_timer = QTimer()
         self._resize_timer.setSingleShot(True)
@@ -177,6 +178,9 @@ class MediaSelector(QListWidget, Component, Static, Interactive):
         if not self.context:
             return
 
+        if not self._first_visible:
+            return
+
         self.clear()
 
         # Calcular tamaño considerando márgenes y espaciado
@@ -185,7 +189,7 @@ class MediaSelector(QListWidget, Component, Static, Interactive):
             self.width()
             - self.viewportMargins().left()
             - self.viewportMargins().right()
-            - 14
+            - 18
         )
 
         # Calcular tamaño de icono: (ancho disponible - (2 * espaciado)) / 3
@@ -210,9 +214,12 @@ class MediaSelector(QListWidget, Component, Static, Interactive):
                 continue
 
             name = os.path.basename(path)
-            if len(name) > 12:
-                name = name[:12] + "..."
-
+            fm = self.fontMetrics()
+            name = fm.elidedText(
+                name,
+                Qt.ElideRight,
+                int(grid_size * 0.8),
+            )
             if icon := create_tumb(path, icon_size):
                 item = QListWidgetItem(icon, name)
                 item.setTextAlignment(Qt.AlignCenter)
@@ -222,6 +229,8 @@ class MediaSelector(QListWidget, Component, Static, Interactive):
 
     def set_size(self, size):
         self.setFixedSize(size)
+        if not self._first_visible:
+            self._first_visible = self.isVisible()
 
     def apply_style(self):
         self.setFont(create_font(self, self.font_size))

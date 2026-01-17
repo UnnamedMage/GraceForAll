@@ -5,8 +5,8 @@ from .....Qtive.Component import (
     Label,
     Stacked,
     LineEdit,
-    TableView,
     Menu,
+    ListView,
 )
 from .....Qtive.Props import (
     orientation,
@@ -82,11 +82,10 @@ def Search():
             orientation("row"),
             spacing(5),
             height("40%"),
-            TableView(
+            ListView(
                 items(sc.schedule_list.items),
                 on_click(sc.select),
                 index(sc.schedule_list.index),
-                attributes({"stretch": [0, 1], "selection_mode": "row"}),
                 on_double_click(pc.send_to_live),
             ),
             Frame(
@@ -151,11 +150,10 @@ def Search():
                     text(sr.search.text),
                     on_text_change(sr.song_list.filter.emit),
                 ),
-                TableView(
+                ListView(
                     items(sr.song_list.items),
                     index(ss.song.index),
                     filter(sr.song_list.filter),
-                    attributes({"stretch": [1], "selection_mode": "row"}),
                     on_click(sr.select_song),
                     on_double_click(vm.pc.send_to_live),
                     on_enter_press(vm.pc.send_to_live),
@@ -190,9 +188,9 @@ def Search():
                         ),
                     ),
                 ),
-                TableView(
+                ListView(
                     items(vr.verses.items),
-                    attributes({"stretch": [0, 1], "selection_mode": "row"}),
+                    attributes({"max_lines": 2}),
                     filter(vr.verses.filter),
                     index(ss.verse.index),
                     on_click(vr.select_verse),

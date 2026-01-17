@@ -1,4 +1,5 @@
 from ....Qtive.Managers import BaseVM
+from ....Qtive.Component import ListView
 from PySide6.QtWidgets import QFileDialog
 from PySide6.QtCore import QPoint
 from src.core.factory import Factory
@@ -19,6 +20,8 @@ import os
 import shutil
 from copy import deepcopy
 from typing import Optional
+
+LVitem = ListView.item_dict
 
 
 class MainViewModel(BaseVM):
@@ -156,7 +159,7 @@ class OnliveController(BaseVM):
             {
                 "title": str,
                 "lyrics": list,
-                "focus": (object, object),
+                "focus": object,
                 "mode": int,
                 "secondary": bool,
             },
@@ -240,7 +243,7 @@ class OnliveController(BaseVM):
 
         if type_ == "STOP":
             if state["p_mode"] == "stop":
-                return
+                return None
             state["p_mode"] = "stop"
             state["time"] = 0
             state["task"] = "stop"
@@ -286,6 +289,8 @@ class OnliveController(BaseVM):
             return state
 
         if type_ == "SET_TEXT":
+            if state["index"] == payload:
+                return None
             state["index"] = payload
             state["text"] = state["lyrics"][payload]
             state["task"] = "text"
@@ -332,7 +337,7 @@ class OnliveController(BaseVM):
             title = f"En vivo-{new_element['title']}"
             idx = self.state["index"]
             text = self.state["lyrics"][idx]
-            self.view.focus.emit(idx, 0)
+            self.view.focus.emit(idx)
         elif element_type == "media":
             title = f"En vivo-{os.path.basename(new_element['slide_style']['bg_path'])}"
             text = ""
@@ -358,7 +363,7 @@ class OnliveController(BaseVM):
             self.btns.mute.emit("mute.svg" if self.state["mute"] else "on.svg")
         elif self.state["lyrics"] != []:
             self._show_text(self.state["lyrics"][self.state["index"]])
-            self.view.focus.emit(self.state["index"], 0)
+            self.view.focus.emit(self.state["index"])
 
     def _change_bg(self, last_element, force: bool = False):
         if bg := self.state["element"]["slide_style"].get("bg_path"):
@@ -547,7 +552,7 @@ class OnliveController(BaseVM):
             style["color"] = self.state["slide_style"]["color"]
         self.projector.attrs.emit({"slide_style": style})
 
-        self.view.lyrics.emit([[lyric] for lyric in self.state["lyrics"]])
+        self.view.lyrics.emit([LVitem(None, lyric) for lyric in self.state["lyrics"]])
 
         self._first_text()
 
@@ -563,8 +568,8 @@ class OnliveController(BaseVM):
     def change_mute(self):
         self.dispatch({"type": "MUTE"})
 
-    def change_text(self, coord):
-        self.dispatch({"type": "SET_TEXT", "payload": coord[0]})
+    def change_text(self, raw: dict):
+        self.dispatch({"type": "SET_TEXT", "payload": raw["index"]})
 
     def set_alert_text(self, text):
         self.dispatch({"type": "SET_ALERT_TEXT", "payload": text})
@@ -678,7 +683,7 @@ class PreviewController(BaseVM):
 
         if type_ == "STOP":
             if state["p_mode"] == "stop":
-                return
+                return None
             state["p_mode"] = "stop"
             state["task"] = "stop"
             return state
@@ -701,6 +706,8 @@ class PreviewController(BaseVM):
             return state
 
         if type_ == "SET_TEXT":
+            if state["index"] == payload:
+                return None
             state["index"] = payload
             state["text"] = state["lyrics"][payload]
             state["task"] = "text"
@@ -837,7 +844,7 @@ class PreviewController(BaseVM):
             style["color"] = self.state["slide_style"]["color"]
         self.projector.attrs.emit({"slide_style": style})
 
-        self.view.lyrics.emit([[lyric] for lyric in self.state["lyrics"]])
+        self.view.lyrics.emit([LVitem(None, lyric) for lyric in self.state["lyrics"]])
 
         element_type = new_element.get("type")
         if element_type == "song":
@@ -865,8 +872,8 @@ class PreviewController(BaseVM):
     def change_mute(self):
         self.dispatch({"type": "MUTE"})
 
-    def change_text(self, coord):
-        self.dispatch({"type": "SET_TEXT", "payload": coord[0]})
+    def change_text(self, raw: dict):
+        self.dispatch({"type": "SET_TEXT", "payload": raw["index"]})
 
     def run(self, element: dict):
         self.dispatch({"type": "SET_ELEMENT", "payload": element})
@@ -1084,9 +1091,7 @@ class ScheduleController(BaseVM):
         super().__init__()
         self.schedule_service = parent_vm.schedule_service
         self.register("request", {"element_selected": dict})
-        self.register(
-            "schedule_list", {"name": str, "items": list, "index": (object, object)}
-        )
+        self.register("schedule_list", {"name": str, "items": list, "index": object})
         self.register("btns", {"up": dict, "down": dict, "add": dict, "remove": dict})
         self.BASE_STATE = {
             "name": None,
@@ -1222,7 +1227,7 @@ class ScheduleController(BaseVM):
             elif element_type == "verse":
                 tag_type = "Versiculo"
                 tag_name = item["citation"]
-            element = [tag_type, tag_name]
+            element = LVitem(tag_name, tag_type)
             elements.append(element)
         return elements
 
@@ -1263,17 +1268,17 @@ class ScheduleController(BaseVM):
             self.schedule_list.name.emit(self._formated_name())
 
         if type_ == "MOVE_UP" or type_ == "MOVE_DOWN":
-            self.schedule_list.index.emit(self.state["index"], 0)
+            self.schedule_list.index.emit(self.state["index"])
         elif type_ == "SET_EXT_ELEMENT":
-            self.schedule_list.index.emit(None, None)
+            self.schedule_list.index.emit(None)
         elif type_ == "DELETE_ELEMENT":
             if self.state["items"] != []:
-                self.schedule_list.index.emit(0, 0)
+                self.schedule_list.index.emit(0)
         elif type_ == "SELECT_ELEMENT":
             self.request.element_selected.emit(self.state["items"][self.state["index"]])
         elif type_ == "ADD_ELEMENT":
             if self.state["index"]:
-                self.schedule_list.index.emit(self.state["index"], 0)
+                self.schedule_list.index.emit(self.state["index"])
 
     def move_up(self):
         self.dispatch({"type": "MOVE_UP"})
@@ -1287,8 +1292,8 @@ class ScheduleController(BaseVM):
     def add(self):
         self.dispatch({"type": "ADD_ELEMENT"})
 
-    def select(self, coord):
-        self.dispatch({"type": "SELECT_ELEMENT", "payload": coord[0]})
+    def select(self, raw: dict):
+        self.dispatch({"type": "SELECT_ELEMENT", "payload": raw["index"]})
 
     def set_schedule(self, sdl):
         self.dispatch({"type": "SET_SCHEDULE", "payload": sdl})
@@ -1325,8 +1330,8 @@ class SelectionSection(BaseVM):
     def __init__(self):
         super().__init__()
         self.register("section", {"index": int})
-        self.register("song", {"index": (object, object), "btn_attrs": dict})
-        self.register("verse", {"index": (object, object), "btn_attrs": dict})
+        self.register("song", {"index": object, "btn_attrs": dict})
+        self.register("verse", {"index": object, "btn_attrs": dict})
         self.register("media", {"btn_attrs": dict})
         self.state = {}
 
@@ -1366,7 +1371,7 @@ class SelectionSection(BaseVM):
         for i, sect in enumerate(sections):
             section = getattr(self, sect)
             if hasattr(section, "index") and not self.state[sect]:
-                section.index.emit(None, None)
+                section.index.emit(None)
 
             if old_ss != new_ss:
                 section.btn_attrs.emit({"checked": self.state["selected_section"] == i})
@@ -1403,11 +1408,11 @@ class SongRepertory(BaseVM):
         self.song_list.filter.emit("")
         response = self.song_service.get_all()
         self.songs = response["data"]
-        self.song_list.items.emit([[song["title"]] for song in self.songs])
+        self.song_list.items.emit([LVitem(song["title"]) for song in self.songs])
 
     def menu_song(self, data: dict):
-        coord = data["coord"]
-        song_selected = self.songs[coord[0]]
+        item = data["item"]
+        song_selected = self.songs[item["index"]]
 
         def chose(index):
             if index == 0:
@@ -1442,8 +1447,8 @@ class SongRepertory(BaseVM):
             }
         )
 
-    def select_song(self, coord: tuple):
-        index = coord[0]
+    def select_song(self, raw: dict):
+        index = raw["index"]
         song = self.songs[index]
         song.update({"type": "song"})
         self.request.song_selected.emit(song.copy())
@@ -1487,8 +1492,12 @@ class VerseRepertory(BaseVM):
         self.selected_book_verses = self.verse_service.get_book(
             dict(version=self.bible_selected["version"], name=self.selected_book_name)
         )
+
         self.verses.items.emit(
-            [[verse["citation"], verse["text"]] for verse in self.selected_book_verses]
+            [
+                LVitem(verse["citation"], verse["text"])
+                for verse in self.selected_book_verses
+            ]
         )
 
     def set_book(self, name: str):
@@ -1541,8 +1550,8 @@ class VerseRepertory(BaseVM):
         self.bible_selector.avalible_items.emit(avalible_version)
         self.bible_selector.menu.emit({"callback": chose})
 
-    def select_verse(self, coord: tuple):
-        index = coord[0]
+    def select_verse(self, raw):
+        index = raw["index"]
         verse = self.selected_book_verses[index]
 
         text_in_projection = f"{verse['text']}\n{verse['citation']}"

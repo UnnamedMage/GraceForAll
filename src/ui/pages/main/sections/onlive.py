@@ -3,7 +3,7 @@ from .....Qtive.Component import (
     ToolButton,
     Label,
     Stacked,
-    TableView,
+    ListView,
     Spacer,
     Slider,
     Popup,
@@ -101,9 +101,8 @@ def Onlive():
         Stacked(
             height("46%"),
             index(oc.view.mode),
-            TableView(
+            ListView(
                 items(oc.view.lyrics),
-                attributes({"stretch": [1], "selection_mode": "row", "wrap": True}),
                 on_click(oc.change_text),
                 index(oc.view.focus),
             ),

@@ -1,6 +1,9 @@
 from ....Qtive.Managers import BaseVM
+from ....Qtive.Component import ListView
 from src.core.factory import Factory
 from ...utils.i18n.messages import MESSAGES
+
+LVitem = ListView.item_dict
 
 
 class OpenManagerVM(BaseVM):
@@ -24,15 +27,19 @@ class OpenManagerVM(BaseVM):
     def on_start(self):
         self.selected_schedule = None
         self.btns.attr.emit({"disabled": True})
+
         self.schedules_list.items.emit(
-            [[schedule["name"], schedule["date"]] for schedule in self.schedule_list]
+            [
+                LVitem(schedule["name"], schedule["date"])
+                for schedule in self.schedule_list
+            ]
         )
 
     def message(self, title, code):
         self.window.message.emit({"title": title, "message": MESSAGES[code]})
 
-    def schedule_selected(self, coord: tuple):
-        index = coord[0]
+    def schedule_selected(self, raw: dict):
+        index = raw["index"]
         self.selected_schedule = self.schedule_list[index]
         self.btns.attr.emit({"disabled": False})
 

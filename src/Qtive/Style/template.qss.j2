@@ -74,11 +74,11 @@ QToolButton {
 
 QToolButton:checked{
   background-color: {{primaryColor | darker(180)}};
-  border: {{2 | density()}}px solid {{secondaryLightColor}};
+  border: {{2 | density()}}px solid transparent;
 }
 
 QToolButton:pressed {
-  border: {{2 | density()}}px solid {{secondaryLightColor}};
+  border: {{2 | density()}}px solid transparent;
 }
 
 QToolButton:hover {
@@ -232,6 +232,7 @@ QListWidget {
  padding-right: 0;
 }
 
+QListView::item,
 QListWidget::item,
 QTableView::item {
   background-color: {{secondaryLightColor}};
@@ -239,11 +240,19 @@ QTableView::item {
   border: none;
 }
 
+QListView::item:hover,
+QListWidget::item:hover,
+QTableView::item:hover {
+  border: 2px solid {{primaryColor}};
+}
+
+QListView::item:selected:active,
 QTableView::item:selected:active,
 QListWidget::item:selected:active {
   background-color: {{primaryColor}};
 }
 
+QListView::item:selected,
 QListWidget::item:selected,
 QTableView::item:selected {
   background-color: {{primaryLightColor}};
@@ -252,6 +261,7 @@ QTableView::item:selected {
   selection-color: {{secondaryTextColor}};
 }
 
+QListView::item:selected:focus,
 QListWidget::item:selected:focus,
 QTableView::item:selected:focus {
   background-color: {{primaryColor}};
