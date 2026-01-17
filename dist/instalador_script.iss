@@ -1,7 +1,7 @@
 ; --- CONFIGURACIÓN BÁSICA ---
 [Setup]
 AppName=GraceForAll
-AppVersion=1.1
+AppVersion=1.2.0
 DefaultDirName={autopf}\GraceForAll
 DefaultGroupName=GraceForAll
 OutputDir=.

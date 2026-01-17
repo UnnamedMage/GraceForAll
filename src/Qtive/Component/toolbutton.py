@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QToolButton, QStyleOptionToolButton, QStyle
-from PySide6.QtGui import QPainter, QFontMetrics, QIcon, QFont
-from PySide6.QtCore import QRect, Qt, Signal, QSize, QEvent
+from PySide6.QtGui import QPainter, QFontMetrics, QIcon, QFont, QPen, QPalette
+from PySide6.QtCore import QRect, Qt, Signal, QSize, QEvent, QTimer
 from ..Props.visual import (
     Width,
     Height,
@@ -10,13 +10,17 @@ from ..Props.visual import (
     Orientation,
     Id,
 )
-from ..Props.content import Image, Text, Attributes
+from ..Props.content import Image, Text, Attributes, ToolTip
 from ..Props.events import OnClick
 from .interfaces import Interactive, Component, Static, Floating
 from .helpers import image_or_svg_to_pixmap, create_font
+from ..Outputs.tooltip import ToolTipService
 
 
 class ToolButton(QToolButton, Component, Static, Interactive):
+    launch_tooltip = Signal()
+    leave_mouse = Signal()
+
     def __init__(self, *args):
         QToolButton.__init__(self)
         Component.__init__(self)
@@ -28,9 +32,21 @@ class ToolButton(QToolButton, Component, Static, Interactive):
         self.bold = False
         self.italic = False
         self._locked = None
+        self._have_tooltip = False
         self.assign_props(args)
         self._first_polish_done = False
         self.installEventFilter(self)
+        self._hover_timer = QTimer(self)
+        self._hover_timer.setSingleShot(True)
+        self._hover_timer.setInterval(400)  # tiempo para “aviso”
+        self._hover_timer.timeout.connect(self._on_hover_prepare)
+
+        self._tooltip_timer = QTimer(self)
+        self._tooltip_timer.setSingleShot(True)
+        self._tooltip_timer.setInterval(800)  # tooltip real
+        self._tooltip_timer.timeout.connect(self.launch_tooltip.emit)
+
+        self._hover_preparing = False
 
     def eventFilter(self, obj, event):
         et = event.type()
@@ -69,6 +85,7 @@ class ToolButton(QToolButton, Component, Static, Interactive):
                     Attributes,
                     Orientation,
                     Id,
+                    ToolTip,
                 ),
             ):
                 self.props[arg.key] = arg.value
@@ -122,6 +139,11 @@ class ToolButton(QToolButton, Component, Static, Interactive):
         if id := self.props.get("id", None):
             self.setObjectName(id)
 
+        if self.props.get("tooltip", None):
+            self._have_tooltip = True
+            tservice = ToolTipService()
+            self.launch_tooltip.connect(lambda: tservice.deploy(self))
+
     def set_attributes(self, properties: dict):
         for key, value in properties.items():
             self.setter(key, value)
@@ -152,7 +174,7 @@ class ToolButton(QToolButton, Component, Static, Interactive):
         self.refresh_icon()
 
     def refresh_icon(self):
-        if self.height() > 10 and self.width() > 10:
+        if self.height() > 10 and self.width() > 10 and self._icon:
             pixmap = image_or_svg_to_pixmap(self, self._icon)
             if pixmap:
                 self.setIcon(QIcon(pixmap))
@@ -292,6 +314,17 @@ class ToolButton(QToolButton, Component, Static, Interactive):
         else:
             super().paintEvent(event)
 
+        if self._hover_preparing and self._have_tooltip:
+            painter.save()
+
+            text_color = self.palette().color(QPalette.ButtonText)
+            pen = QPen(text_color, 2)
+
+            painter.setPen(pen)
+            painter.drawLine(6, self.height() - 4, self.width() - 6, self.height() - 4)
+
+            painter.restore()
+
     def set_size(self, size):
         self.setFixedSize(size)
 
@@ -305,3 +338,31 @@ class ToolButton(QToolButton, Component, Static, Interactive):
     def propagate_after_resize(self):
         self.apply_style()
         self.resize_floatings()
+
+    def event(self, e):
+        if e.type() == QEvent.ToolTip:
+            return True
+        if e.type() == QEvent.Enter:
+            self._hover_preparing = False
+            self._hover_timer.start()
+            self._tooltip_timer.start()
+            return True
+        if e.type() == QEvent.Leave:
+            self._cancel_hover()
+            self.leave_mouse.emit()
+            return True
+        return super().event(e)
+
+    def _on_hover_prepare(self):
+        self._hover_preparing = True
+        if not self._have_tooltip:
+            return
+        self.update()
+
+    def _cancel_hover(self):
+        self._hover_timer.stop()
+        self._tooltip_timer.stop()
+        self._hover_preparing = False
+        if not self._have_tooltip:
+            return
+        self.update()

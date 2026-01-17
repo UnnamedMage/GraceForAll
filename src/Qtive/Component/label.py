@@ -1,12 +1,16 @@
 from PySide6.QtWidgets import QLabel
 from PySide6.QtCore import Signal, Qt, QEvent
 from ..Props.visual import Width, Height, AspectRatio, Alignment, FontSize, Id
-from ..Props.content import Image, Text, Attributes
+from ..Props.content import Image, Text, Attributes, ToolTip
 from .interfaces import Interactive, Component, Static, Floating
 from .helpers import image_or_svg_to_pixmap, create_font
+from ..Outputs.tooltip import ToolTipService
 
 
 class Label(QLabel, Component, Static, Interactive):
+    launch_tooltip = Signal()
+    leave_mouse = Signal()
+
     def __init__(self, *args):
         QLabel.__init__(self)
         Component.__init__(self)
@@ -55,6 +59,7 @@ class Label(QLabel, Component, Static, Interactive):
                     Text,
                     Attributes,
                     Id,
+                    ToolTip,
                 ),
             ):
                 self.props[arg.key] = arg.value
@@ -85,6 +90,10 @@ class Label(QLabel, Component, Static, Interactive):
 
         if id := self.props.get("id", None):
             self.setObjectName(id)
+
+        if self.props.get("tooltip", None):
+            tservice = ToolTipService()
+            self.launch_tooltip.connect(lambda: tservice.deploy(self))
 
     def set_attributes(self, properties: dict):
         for key, value in properties.items():
@@ -163,7 +172,7 @@ class Label(QLabel, Component, Static, Interactive):
         self.refresh_image()
 
     def refresh_image(self):
-        if self.height() > 10 and self.width() > 10:
+        if self.height() > 10 and self.width() > 10 and self._image:
             pixmap = image_or_svg_to_pixmap(self, self._image)
             if pixmap:
                 self.setPixmap(pixmap)
@@ -178,3 +187,18 @@ class Label(QLabel, Component, Static, Interactive):
     def propagate_after_resize(self):
         self.apply_style()
         self.resize_floatings()
+
+    def mousePressEvent(self, event):
+        self.launch_tooltip.emit()
+        return super().mousePressEvent(event)
+
+    def event(self, e):
+        if e.type() == QEvent.ToolTip:
+            self.launch_tooltip.emit()
+            return True
+        elif e.type() == QEvent.Enter:
+            return True
+        elif e.type() == QEvent.Leave:
+            self.leave_mouse.emit()
+            return True
+        return super().event(e)

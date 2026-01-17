@@ -32,9 +32,11 @@ from .....Qtive.Props import (
     spacing,
     margins,
     placeholder,
+    tooltip,
 )
 from ....components import Projector, Secondary
 from ..viewmodel import MainViewModel
+from ....utils.i18n import TOOLTIPS
 
 
 def Onlive():
@@ -53,6 +55,7 @@ def Onlive():
                 alignment("left"),
                 text("Anunciar"),
                 on_click(oc.alert.deploy.emit),
+                tooltip(*TOOLTIPS["onlive.announce"]),
                 Popup(
                     height("100%"),
                     width("500%"),
@@ -77,18 +80,21 @@ def Onlive():
                 text("Fondo"),
                 on_click(oc.change_only_bg),
                 attributes(oc.btns.bg_attrs),
+                tooltip(*TOOLTIPS["onlive.only_bg"]),
             ),
             ToolButton(
                 alignment("right"),
                 text("Negro"),
                 on_click(oc.change_black),
                 attributes(oc.btns.black_attrs),
+                tooltip(*TOOLTIPS["onlive.black"]),
             ),
             ToolButton(
                 alignment("right"),
                 text("Mostrar"),
                 on_click(oc.altern_secondary),
                 attributes(oc.btns.secondary_attrs),
+                tooltip(*TOOLTIPS["onlive.show"]),
             ),
         ),
         Label(height("5%"), text(oc.view.title)),

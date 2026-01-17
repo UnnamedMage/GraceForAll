@@ -14,9 +14,15 @@ from ..Style.theme_generator import set_app
 
 class StyleWatcher(QObject):
     def eventFilter(self, obj, event):
+        if not hasattr(self, "tooltip"):
+            from ..Outputs.tooltip import ToolTipService
+
+            self.tooltip = ToolTipService()
+
         if event.type() == QEvent.StyleChange:
             if hasattr(obj, "apply_style") and obj.isVisible():
                 obj.apply_style()
+            self.tooltip.widget.last_screen = None
         return super().eventFilter(obj, event)
 
 

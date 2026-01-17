@@ -92,3 +92,13 @@ class Deploy:
 
 def deploy(value: Signal):
     return Deploy(value)
+
+
+class ToolTip:
+    def __init__(self, value: tuple):
+        self.key = "tooltip"
+        self.value = value
+
+
+def tooltip(title: str = "", text: str = "", source: str | None = None):
+    return ToolTip((title, text, source))

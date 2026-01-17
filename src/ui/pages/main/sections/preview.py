@@ -27,9 +27,11 @@ from .....Qtive.Props import (
     id,
     spacing,
     margins,
+    tooltip,
 )
 from ....components import Projector
 from ..viewmodel import MainViewModel
+from ....utils.i18n import TOOLTIPS
 
 
 def Preview():
@@ -46,6 +48,7 @@ def Preview():
             height("5%"),
             aspect_ratio("1-1"),
             on_click(lambda: vm.pc.send_to_live(None)),
+            tooltip(*TOOLTIPS["preview.go"]),
         ),
         Label(height("5%"), text(pc.view.title)),
         Stacked(

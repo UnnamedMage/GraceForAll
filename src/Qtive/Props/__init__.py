@@ -19,6 +19,7 @@ from .content import (
     deploy,
     source,
     filter,
+    tooltip,
 )
 from .events import (
     on_click,
@@ -58,4 +59,5 @@ __all__ = [
     "filter",
     "on_right_click",
     "on_close",
+    "tooltip",
 ]
