@@ -377,8 +377,7 @@ class OnliveController(BaseVM):
                 return
 
         if not os.path.exists(new_bg):
-            self.projector.bg.emit("")
-            return
+            new_bg = self.state["slide_style"]["bg_path"]
 
         element_type = self.state["element"]["type"]
         _, ext = os.path.splitext(new_bg)
@@ -531,8 +530,14 @@ class OnliveController(BaseVM):
                     style["color"] = self.state["slide_style"]["color"]
                 self.projector.attrs.emit({"slide_style": style})
 
-                if new_element["slide_style"].get("bg_path") is None:
+                actual_bg = new_element["slide_style"].get("bg_path")
+
+                if actual_bg is None:
                     self._change_bg(old_state["element"], True)
+                else:
+                    if not os.path.exists(actual_bg):
+                        self._change_bg(old_state["element"], True)
+
             self.state["task"] = None
             return
 
@@ -732,8 +737,7 @@ class PreviewController(BaseVM):
                 return
 
         if not os.path.exists(new_bg):
-            self.projector.bg.emit("")
-            return
+            new_bg = self.state["slide_style"]["bg_path"]
 
         element_type = self.state["element"]["type"]
         _, ext = os.path.splitext(new_bg)
@@ -823,8 +827,13 @@ class PreviewController(BaseVM):
                     style["color"] = self.state["slide_style"]["color"]
                 self.projector.attrs.emit({"slide_style": style})
 
-                if new_element["slide_style"].get("bg_path") is None:
+                actual_bg = new_element["slide_style"].get("bg_path")
+
+                if actual_bg is None:
                     self._change_bg(old_state["element"], True)
+                else:
+                    if not os.path.exists(actual_bg):
+                        self._change_bg(old_state["element"], True)
 
                 self.state["task"] = None
                 return
@@ -1022,7 +1031,7 @@ class SlideStyleController(BaseVM):
             self.font.family_index.emit(FAMILIES.index(value))
         elif key == "italic":
             self.style.italic.emit({"checked": value})
-        elif key == "bond":
+        elif key == "bold":
             self.style.bold.emit({"checked": value})
         elif key == "color":
             self.color.black.emit({"checked": value == "black"})
@@ -1077,7 +1086,7 @@ class SlideStyleController(BaseVM):
 
         ss = response["data"] if response["success"] else SLIDE_STYLE.copy()
 
-        if not ss.get("bg_path", None):
+        if not ss.get("bg_path"):
             ss["bg_path"] = self.state["bg_list"][0]
 
         if not os.path.exists(ss["bg_path"]):

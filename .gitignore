@@ -1,14 +1,19 @@
 # Builds
 build/
 GraceForAll.egg-info/
+seed_data/
+dist/linux/GraceForAll
 
 
 # Binaries
 *.exe
+*.deb
+*.rpm
 
 # Python
 __pycache__/
 .env
+.python-version
 
 # OS
 .DS_Store

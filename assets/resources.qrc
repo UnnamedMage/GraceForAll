@@ -1,0 +1,111 @@
+<RCC>
+  <qresource prefix="/">
+    <file>icons/GraceForAll.ico</file>
+    <file>icons/GraceForAll.png</file>
+    <file>icons/GraceForAllnegative.svg</file>
+
+    <file>icons/add.svg</file>
+    <file>icons/back.svg</file>
+    <file>icons/black.svg</file>
+    <file>icons/bottom.svg</file>
+    <file>icons/center.svg</file>
+    <file>icons/close.svg</file>
+    <file>icons/copy.svg</file>
+
+    <file>icons/downdark.svg</file>
+    <file>icons/downlight.svg</file>
+    <file>icons/downward.svg</file>
+
+    <file>icons/forward.svg</file>
+    <file>icons/go.svg</file>
+    <file>icons/info.svg</file>
+
+    <file>icons/left.svg</file>
+    <file>icons/right.svg</file>
+    <file>icons/top.svg</file>
+    <file>icons/upward.svg</file>
+
+    <file>icons/loading_screen.png</file>
+    <file>icons/maximize.svg</file>
+    <file>icons/minimize.svg</file>
+    <file>icons/mute.svg</file>
+
+    <file>icons/new_playlist.svg</file>
+    <file>icons/new_song.svg</file>
+    <file>icons/on.svg</file>
+    <file>icons/open_playlist.svg</file>
+
+    <file>icons/palette.svg</file>
+    <file>icons/pause.svg</file>
+    <file>icons/play.svg</file>
+
+    <file>icons/question.svg</file>
+    <file>icons/remove.svg</file>
+
+    <file>icons/repeat_one.svg</file>
+    <file>icons/save_as.svg</file>
+    <file>icons/save_playlist.svg</file>
+    <file>icons/settings.svg</file>
+    <file>icons/stop.svg</file>
+
+    <file>icons/vcenter.svg</file>
+    <file>icons/video.svg</file>
+    <file>icons/video_icon.png</file>
+    <file>icons/white.svg</file>
+
+    <file>fonts/Aileron-Bold.otf</file>
+    <file>fonts/Aileron-BoldItalic.otf</file>
+    <file>fonts/Aileron-Italic.otf</file>
+    <file>fonts/Aileron-Regular.otf</file>
+
+    <!-- Carlito -->
+    <file>fonts/Carlito-Bold.ttf</file>
+    <file>fonts/Carlito-BoldItalic.ttf</file>
+    <file>fonts/Carlito-Italic.ttf</file>
+    <file>fonts/Carlito-Regular.ttf</file>
+
+    <!-- DejaVu -->
+    <file>fonts/DejaVuSans-Bold.ttf</file>
+    <file>fonts/DejaVuSans-BoldItalic.ttf</file>
+    <file>fonts/DejaVuSans-Italic.ttf</file>
+    <file>fonts/DejaVuSans-Regular.ttf</file>
+
+    <!-- Inter -->
+    <file>fonts/Inter-Bold.otf</file>
+    <file>fonts/Inter-Italic.otf</file>
+    <file>fonts/Inter-Regular.otf</file>
+    <file>fonts/Inter-SemiBoldItalic.otf</file>
+
+    <!-- Liberation -->
+    <file>fonts/LiberationMono-Bold.ttf</file>
+    <file>fonts/LiberationMono-BoldItalic.ttf</file>
+    <file>fonts/LiberationMono-Italic.ttf</file>
+    <file>fonts/LiberationMono-Regular.ttf</file>
+
+    <file>fonts/LiberationSans-Bold.ttf</file>
+    <file>fonts/LiberationSans-BoldItalic.ttf</file>
+    <file>fonts/LiberationSans-Italic.ttf</file>
+    <file>fonts/LiberationSans-Regular.ttf</file>
+
+    <file>fonts/LiberationSerif-Bold.ttf</file>
+    <file>fonts/LiberationSerif-BoldItalic.ttf</file>
+    <file>fonts/LiberationSerif-Italic.ttf</file>
+    <file>fonts/LiberationSerif-Regular.ttf</file>
+
+    <!-- Roboto -->
+    <file>fonts/Roboto-Bold.ttf</file>
+    <file>fonts/Roboto-BoldItalic.ttf</file>
+    <file>fonts/Roboto-Italic.ttf</file>
+    <file>fonts/Roboto-Regular.ttf</file>
+
+    <!-- Source Serif Pro -->
+    <file>fonts/SourceSerifPro-Bold.otf</file>
+    <file>fonts/SourceSerifPro-BoldItalic.otf</file>
+    <file>fonts/SourceSerifPro-Italic.otf</file>
+    <file>fonts/SourceSerifPro-Regular.otf</file>
+
+    <!-- PaloAlto -->
+    <file>fonts/PaloAlto-Italic.ttf</file>
+    <file>fonts/PaloAlto-Regular.ttf</file>
+  </qresource>
+</RCC>

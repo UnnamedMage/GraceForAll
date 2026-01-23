@@ -8,8 +8,8 @@ os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"
 os.environ["QT_SCALE_FACTOR"] = "1"
 from abc import ABC, abstractmethod
 from PySide6.QtWidgets import QApplication
-from PySide6.QtCore import QSharedMemory, QEvent, QObject
-from ..Style.theme_generator import set_app
+from PySide6.QtCore import QSharedMemory, QEvent, QObject, Qt
+from ..Style import set_app, load_fonts
 
 
 class StyleWatcher(QObject):
@@ -33,12 +33,18 @@ class BaseApp(ABC):
         watcher = StyleWatcher()
         self._application.installEventFilter(watcher)
         set_app(self._application)
+        load_fonts()
         self._create_memory_block(identify)
         self._pre_init()
         self._build_app()
         self._start()
 
     def _disable_dpi_scaling(self):
+        if sys.platform != "win32":
+            QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
+            QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
+            return
+
         try:
             ctypes.windll.user32.SetProcessDPIAware()
         except ImportError:

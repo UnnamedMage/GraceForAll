@@ -11,27 +11,18 @@ if getattr(sys, 'frozen', False):
     project_path = Path(sys.executable).parent
 else:
     # Si estamos en modo construcción
-    project_path = Path(sys.argv[0]).resolve().parent.parent
+    project_path = Path(sys.argv[0]).resolve().parent.parent.parent
 
-# Configuración principal
 a = Analysis(
-    # Ruta al script principal (ajusta según tu estructura)
-    [os.path.join(project_path, 'src', 'main.py')],
-    
-    # Agregar la ruta del proyecto para que PyInstaller encuentre los módulos
+    [str(project_path / 'src' / 'main.py')],
     pathex=[str(project_path), str(project_path / 'src')],
-    
     binaries=[],
-    
-    # Datos a incluir (formato: (origen, destino_en_el_ejecutable))
     datas=[
         (str(project_path / 'src' / 'ui'), 'ui'),
         (str(project_path / 'src' / 'Qtive'), 'Qtive'),
         (str(project_path / 'src' / 'core'), 'core'),
         (str(project_path / 'src' / 'common'), 'common'),
-        (str(project_path / 'assets'), 'assets')
     ],
-    
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -53,14 +44,6 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
-    upx_exclude=[],
-    runtime_tmpdir=None,
+    upx=False,
     console=False,
-    disable_windowed_traceback=False,
-    argv_emulation=False,
-    target_arch=None,
-    codesign_identity=None,
-    entitlements_file=None,
-    icon=str(project_path / 'assets' / 'icons' /'GraceForAll.ico'),
 )

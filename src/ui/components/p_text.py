@@ -12,6 +12,19 @@ from PySide6.QtCore import (
 )
 from enum import Enum
 
+FONT_MAP = {
+    "Segoe UI": "Inter",
+    "Calibri": "Carlito",
+    "Arial": "Liberation Sans",
+    "Courier New": "Liberation Mono",
+    "Georgia": "Liberation Serif",
+    "Impact": "PaloAlto",
+    "Consolas": "Roboto",
+    "Verdana": "Dejavu Sans",
+    "Tahoma": "Aileron",
+    "Times New Roman": "Source Serif Pro",
+}
+
 
 class AnimationState(Enum):
     STOPPED = 0
@@ -466,7 +479,7 @@ class PText(QGraphicsProxyWidget):
         base_size = 40 + (10 * self.font_factor)
         scale_factor = (parent.height() / reference_height) * (96 / logical_dpi)
         scaled_size = int(base_size * scale_factor)
-        font = QFont(self.font_family)
+        font = QFont(FONT_MAP[self.font_family])
         font.setPointSize(scaled_size)
         font.setBold(self.font_bold)
         font.setItalic(self.font_italic)

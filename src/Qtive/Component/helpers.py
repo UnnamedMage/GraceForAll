@@ -1,8 +1,16 @@
 from PySide6.QtWidgets import QToolButton, QApplication
 from PySide6.QtGui import QPainter, QPixmap, QColor, QPalette, QFont
-from PySide6.QtCore import Qt, QSizeF, QObject, QPoint, QEvent, Signal
+from PySide6.QtCore import (
+    Qt,
+    QSizeF,
+    QObject,
+    QPoint,
+    QEvent,
+    Signal,
+    QFile,
+    QTextStream,
+)
 from PySide6.QtSvg import QSvgRenderer
-from ...common import get_platform_path
 import os
 
 
@@ -49,65 +57,78 @@ def separate_size(size_prop: str):
         return value, rule
 
 
-ASSETS = get_platform_path("intern", "assets", "icons")
-
-
-def image_or_svg_to_pixmap(component, source: str) -> QPixmap | None:
-    if not source:
+def image_or_svg_to_pixmap(component, image: str) -> QPixmap | None:
+    if not image:
         return None
-    source = f"{ASSETS}\\{source}"
-    if not os.path.exists(source):
-        return None
+
+    if os.path.exists(image):
+        source = image
+    else:
+        source = f":/icons/{image}"
+        if not QFile.exists(source):
+            return None
 
     if source.endswith(".svg"):
         try:
             if isinstance(component, QToolButton):
-                text_color = component.palette().color(QPalette.ButtonText)
+                color = component.palette().color(QPalette.ButtonText)
             else:
-                text_color = component.palette().color(QPalette.WindowText)
-            hex_color = text_color.name(QColor.HexRgb)
-            with open(source, "r", encoding="utf-8") as file:
-                svg_data = file.read()
-            svg_data = svg_data.replace('fill="currentColor"', f'fill="{hex_color}"')
+                color = component.palette().color(QPalette.WindowText)
+
+            hex_color = color.name(QColor.HexRgb)
+
+            file = QFile(source)
+            if not file.open(QFile.ReadOnly | QFile.Text):
+                return None
+
+            stream = QTextStream(file)
+            svg_data = stream.readAll()
+            file.close()
+
             svg_data = svg_data.replace(
-                'stroke="currentColor"', f'stroke="{hex_color}"'
+                'fill="currentColor"', f'fill="{hex_color}"'
+            ).replace('stroke="currentColor"', f'stroke="{hex_color}"')
+
+            renderer = QSvgRenderer()
+            if not renderer.load(bytearray(svg_data, encoding="utf-8")):
+                return None
+
+            viewbox = renderer.viewBoxF()
+            target = QSizeF(
+                max(component.width(), 16),
+                max(component.height(), 16),
             )
-            data = svg_data
+
+            scaled = viewbox.size().scaled(target, Qt.KeepAspectRatio)
+
+            pixmap = QPixmap(int(scaled.width()), int(scaled.height()))
+            pixmap.fill(Qt.transparent)
+
+            painter = QPainter(pixmap)
+            renderer.render(painter)
+            painter.end()
+
+            return pixmap
+
         except Exception:
             return None
 
-        renderer = QSvgRenderer(bytearray(data, encoding="utf-8"))
+    # ---------- PIXMAP ----------
+    pix = QPixmap(source)
+    if pix.isNull():
+        return None
 
-        viewbox = renderer.viewBoxF()
-        viewbox_size = viewbox.size()
-        scaled_size = viewbox_size.scaled(
-            QSizeF(component.width(), component.height()), Qt.KeepAspectRatio
-        )
-
-        out_pixmap = QPixmap(int(scaled_size.width()), int(scaled_size.height()))
-        out_pixmap.fill(Qt.transparent)
-        if scaled_size.width() > 10 or scaled_size.height() > 10:
-            painter = QPainter(out_pixmap)
-            renderer.render(painter)
-            painter.end()
-        return out_pixmap
-    else:
-        data = QPixmap(source)
-        if data.isNull():
-            return None
-
-        out_pixmap = data.scaled(
-            component.width(),
-            component.height(),
-            Qt.KeepAspectRatio,
-            Qt.SmoothTransformation,
-        )
-        return out_pixmap
+    return pix.scaled(
+        component.width(),
+        component.height(),
+        Qt.KeepAspectRatio,
+        Qt.SmoothTransformation,
+    )
 
 
 def create_font(parent_widget, font_size: float = None) -> QFont:
     if not font_size:
-        font = QFont("Segoe UI")
+        font = QFont("Inter")
         font.setWeight(QFont.Bold)
         return font
 

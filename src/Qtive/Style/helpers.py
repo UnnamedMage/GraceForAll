@@ -56,7 +56,7 @@ def filter_density(px: int):
     h_ratio = screen.geometry().width() / 1920
 
     ratio = (v_ratio + h_ratio) / 2
-    return int(px * ratio)
+    return round(px * ratio)
 
 
 def _parse_color(color: str):
