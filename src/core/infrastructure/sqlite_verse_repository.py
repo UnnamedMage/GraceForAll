@@ -20,7 +20,7 @@ class SQLiteVerseRepository(VerseRepository):
             return
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
 
-        default = get_platform_path("approot", "databases", "verses.db")
+        default = get_platform_path("approot", "defaults", "databases", "verses.db")
 
         shutil.copy2(default, self._db_path)
 

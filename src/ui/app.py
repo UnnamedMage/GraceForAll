@@ -17,6 +17,7 @@ class App(BaseApp):
         import_service = self.factory.get_import_service()
         import_service.verify_ss()
         import_service.verify_conf()
+        import_service.verify_bg_folder()
 
     def _build_app(self):
         self.mainvm = MainViewModel(self.factory)

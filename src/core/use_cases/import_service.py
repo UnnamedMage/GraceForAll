@@ -7,6 +7,7 @@ from src.core.domain import (
     Song,
     SlideStyle,
     Schedule,
+    BackgroundsProvider,
 )
 from ..domain.exceptions import AppCodeError
 from pydantic import ValidationError as PydanticValidationError
@@ -29,12 +30,14 @@ class ImportService:
         ssv100_provider: SSV100Provider,
         settings_provider: SettingsProvider,
         conf_provider: ConfV100Provider,
+        bg_provider: BackgroundsProvider,
     ):
         self.song_repo = song_repo
         self.schedule_repo = schedule_repo
         self.ssv100_provider = ssv100_provider
         self.settings_provider = settings_provider
         self.conf_provider = conf_provider
+        self.bg_provider = bg_provider
 
     def verify_ss(self):
         if not self.ssv100_provider.exist_db():
@@ -53,6 +56,11 @@ class ImportService:
             return
 
         self.import_conf()
+
+    def verify_bg_folder(self):
+        if self.bg_provider.is_all_avalible():
+            return
+        self.bg_provider.import_missing()
 
     def import_ss(self):
         self.ssv100_provider.init_db()
@@ -82,7 +90,7 @@ class ImportService:
                     bold=song["negrita"],
                     v_align=V100ALIGNMENT.get(song["alineacion_vertical"]),
                     h_align=V100ALIGNMENT.get(song["alineacion_horizontal"]),
-                    bg_path=song["fondo_url"],
+                    bg_path=song["fondo_url"] if song["fondo_url"] != "None" else None,
                 ),
             )
             self.song_repo.add(new_song)

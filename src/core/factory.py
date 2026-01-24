@@ -12,6 +12,7 @@ from src.core.infrastructure import (
     JSONSettingsProvider,
     SQLiteSSV100Provider,
     JSONConfV100Provider,
+    OsBackgroundsProvider,
 )
 
 
@@ -31,6 +32,7 @@ class Factory:
             SQLiteSSV100Provider(),
             settings_provider,
             JSONConfV100Provider(),
+            OsBackgroundsProvider(),
         )
 
     def get_verse_service(self):
