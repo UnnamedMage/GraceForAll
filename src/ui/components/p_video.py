@@ -21,6 +21,7 @@ class PVideo(QGraphicsVideoItem):
         self.player.setVideoOutput(self)
         self.audio_output = QAudioOutput()
         self.player.setAudioOutput(self.audio_output)
+        self.player.setProperty("videoSurfaceFormat", "RGB32")
         self.player.mediaStatusChanged.connect(self.delay_initial)
         self.setVisible(False)
         self.signals = Signals()

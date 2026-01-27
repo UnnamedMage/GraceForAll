@@ -620,6 +620,7 @@ class OnliveController(BaseVM):
 
     def refresh(self):
         self.dispatch({"type": "BLANK"})
+        self.projector.s_attrs.emit({"ignore_low_performance": True})
 
 
 class PreviewController(BaseVM):

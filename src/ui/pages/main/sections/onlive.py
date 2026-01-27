@@ -167,8 +167,6 @@ def Onlive():
                 source(oc.projector.bg),
                 attributes(oc.projector.attrs),
                 text(oc.projector.text),
-                on_update(lambda t: oc.set_attr_player("time", t)),
-                on_execution(lambda d: oc.set_attr_player("duration", d)),
                 index(oc.projector.pos),
             ),
         ),
@@ -181,6 +179,8 @@ def Onlive():
                 attributes(oc.projector.s_attrs),
                 text(oc.projector.text),
                 index(oc.projector.pos),
+                on_update(lambda t: oc.set_attr_player("time", t)),
+                on_execution(lambda d: oc.set_attr_player("duration", d)),
             ),
         ),
     )

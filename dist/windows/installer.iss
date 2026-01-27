@@ -5,7 +5,7 @@ AppVersion=1.2.0
 DefaultDirName={autopf}\GraceForAll
 DefaultGroupName=GraceForAll
 OutputDir=.
-OutputBaseFilename=GraceForAll_1.1
+OutputBaseFilename=GraceForAll_1.2
 Compression=lzma2
 SolidCompression=yes
 PrivilegesRequired=admin
@@ -17,12 +17,12 @@ UninstallDisplayIcon={autopf}\GraceForAll\GraceForAll.exe
 ; --- ARCHIVOS QUE SE INSTALARÁN ---
 [Files]
 ; Archivos del programa (se borrarán al desinstalar)
-Source: "build\GraceForAll.exe"; DestDir: "{autopf}\GraceForAll"; Flags: ignoreversion
+Source: "dist\windows\GraceForAll.exe"; DestDir: "{autopf}\GraceForAll"; Flags: ignoreversion
 Source: "assets\icons\GraceForAll.ico"; DestDir: "{autopf}\GraceForAll"; Flags: ignoreversion recursesubdirs
 
 ; Archivos de datos en AppData (NO se borrarán al desinstalar)
-Source: "dist\default\backgrounds\*"; DestDir: "{localappdata}\GraceForAll\backgrounds"; Flags: onlyifdoesntexist uninsneveruninstall recursesubdirs
-Source: "dist\default\databases\*"; DestDir: "{localappdata}\GraceForAll\databases"; Flags: onlyifdoesntexist uninsneveruninstall recursesubdirs
+Source: "dist\defaults\backgrounds\*"; DestDir: "{localappdata}\GraceForAll\backgrounds"; Flags: onlyifdoesntexist uninsneveruninstall recursesubdirs
+Source: "dist\defaults\databases\*"; DestDir: "{localappdata}\GraceForAll\databases"; Flags: onlyifdoesntexist uninsneveruninstall recursesubdirs
 
 ; --- CREAR ACCESO DIRECTO ---
 [Icons]

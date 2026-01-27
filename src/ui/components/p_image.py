@@ -1,7 +1,8 @@
 from PySide6.QtWidgets import QGraphicsPixmapItem
 from PySide6.QtCore import Qt, Signal, QObject
-from PySide6.QtGui import QPixmap, QImageReader
+from PySide6.QtGui import QPixmap, QImageReader, QImage
 from typing import Literal
+import cv2
 
 
 class Signals(QObject):
@@ -28,6 +29,25 @@ class PImage(QGraphicsPixmapItem):
         reader = QImageReader(source)
         image = reader.read()
         self.image = QPixmap.fromImage(image)
+
+        self._set_pixmap()
+        self.signals.loaded.emit()
+
+    def set_source_lp(self, source: str):
+        try:
+            cap = cv2.VideoCapture(source)
+            ret, frame = cap.read()
+            if ret:
+                # Convertir frame de OpenCV a QPixmap
+                height, width, channel = frame.shape
+                bytes_per_line = 3 * width
+                q_img = QImage(
+                    frame.data, width, height, bytes_per_line, QImage.Format_RGB888
+                ).rgbSwapped()
+                self.image = QPixmap.fromImage(q_img)
+            cap.release()
+        except Exception:
+            self.image = QPixmap(":/icons/video_icon.png")
 
         self._set_pixmap()
         self.signals.loaded.emit()

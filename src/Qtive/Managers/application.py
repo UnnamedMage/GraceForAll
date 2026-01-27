@@ -6,9 +6,31 @@ os.environ["QT_LOGGING_RULES"] = "*.debug=false;qt.qpa.*=false;qt.multimedia.*=f
 os.environ["QT_ENABLE_HARDWARE_ACCELERATION"] = "0"
 os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"
 os.environ["QT_SCALE_FACTOR"] = "1"
+# Fix: evita que se congele el programa en linux
+os.environ["QT_OPENGL"] = "software"
+if not sys.platform != "win32":
+    try:
+        ctypes.windll.user32.SetProcessDPIAware()
+    except ImportError:
+        pass
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(0)
+    except ImportError:
+        pass
+
+    from PySide6.QtWidgets import QApplication
+    from PySide6.QtCore import QSharedMemory, QEvent, QObject, Qt
+else:
+    os.environ["QT_QPA_PLATFORM"] = "xcb"
+    os.environ["INTEL_DEBUG"] = "nopanel"
+    os.environ["AMD_DEBUG"] = "nodcc"
+    from PySide6.QtWidgets import QApplication
+    from PySide6.QtCore import QSharedMemory, QEvent, QObject, Qt
+
+    QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
+    QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
+
 from abc import ABC, abstractmethod
-from PySide6.QtWidgets import QApplication
-from PySide6.QtCore import QSharedMemory, QEvent, QObject, Qt
 from ..Style import set_app, load_fonts
 
 
@@ -28,7 +50,6 @@ class StyleWatcher(QObject):
 
 class BaseApp(ABC):
     def __init__(self, identify: str = "default_app"):
-        self._disable_dpi_scaling()
         self._application = QApplication(sys.argv)
         watcher = StyleWatcher()
         self._application.installEventFilter(watcher)
@@ -38,21 +59,6 @@ class BaseApp(ABC):
         self._pre_init()
         self._build_app()
         self._start()
-
-    def _disable_dpi_scaling(self):
-        if sys.platform != "win32":
-            QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
-            QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
-            return
-
-        try:
-            ctypes.windll.user32.SetProcessDPIAware()
-        except ImportError:
-            pass
-        try:
-            ctypes.windll.shcore.SetProcessDpiAwareness(0)
-        except ImportError:
-            pass
 
     def _create_memory_block(self, identify):
         shared_memory = QSharedMemory(identify)

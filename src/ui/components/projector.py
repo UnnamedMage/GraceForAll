@@ -5,6 +5,7 @@ from ...Qtive.Props.visual import Width, Height, AspectRatio, Alignment, Id
 from ...Qtive.Props.content import Attributes, Source, Text, Index
 from ...Qtive.Props.events import OnUpdate, OnExecution
 from ...Qtive.Style import add_rule
+from ...Qtive.System import get_info_ram
 from .p_video import PVideo
 from .p_image import PImage
 from .p_text import PText
@@ -42,6 +43,8 @@ class Projector(QGraphicsView, Component, Static, Interactive):
         self.text_postponed: str | None = None
         self.bg_onchange = False
         self.actual_media = None
+        self.system_in_lp = get_info_ram()["total_gb"] <= 4
+        self.ignore_lp = False
 
         self.video = PVideo(self)
         self.video.setZValue(0)
@@ -167,6 +170,8 @@ class Projector(QGraphicsView, Component, Static, Interactive):
                 self.video.audio_output.setMuted(value)
             case "volume":
                 self.video.audio_output.setVolume(value / 100)
+            case "ignore_low_performance":
+                self.ignore_lp = value
 
     def set_source(self, source: str):
         if source == "":
@@ -178,14 +183,24 @@ class Projector(QGraphicsView, Component, Static, Interactive):
             self.actual_media.setVisible(True)
 
         if source.lower().endswith((".mp4", ".avi", ".mkv", ".mov", ".wmv", ".gif")):
+            self.play_video(source)
+        elif source.lower().endswith((".png", ".jpg", ".jpeg", ".bmp", ".webp")):
+            self.bg_onchange = True
+            self.image.set_source(source)
+            self.actual_media = self.image
+            self.video.setVisible(False)
+            self.image.setVisible(True)
+
+    def play_video(self, source):
+        if (not self.system_in_lp) or self.ignore_lp:
             self.bg_onchange = True
             self.video.set_source(source)
             self.video.setVisible(True)
             self.actual_media = self.video
             self.image.setVisible(False)
-        elif source.lower().endswith((".png", ".jpg", ".jpeg", ".bmp", ".webp")):
+        else:
             self.bg_onchange = True
-            self.image.set_source(source)
+            self.image.set_source_lp(source)
             self.actual_media = self.image
             self.video.setVisible(False)
             self.image.setVisible(True)
@@ -195,7 +210,11 @@ class Projector(QGraphicsView, Component, Static, Interactive):
             if self.bg_onchange:
                 self.text_postponed = text
                 return
-            self.text.set_text_with_transition(text)
+
+            if (not self.system_in_lp) or self.ignore_lp:
+                self.text.set_text_with_transition(text)
+            else:
+                self.text.setPlainText(text)
         else:
             self.marquee.set_text(text)
 

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=GraceForAll
-Comment=Sistema GraceForAll
+Comment=Sistema de proyección de letras canciones y versículos
 Exec=/opt/GraceForAll/GraceForAll
 TryExec=/opt/GraceForAll/GraceForAll
 Icon=graceforall

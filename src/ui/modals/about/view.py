@@ -58,7 +58,7 @@ def About():
                 Frame(
                     Spacer("vertical"),
                     Label(height("30%"), text("GraceForAll"), font_size(7)),
-                    Label(height("20%"), text("Version 1.1.0"), font_size(4)),
+                    Label(height("20%"), text("Version 1.2.0"), font_size(4)),
                     Spacer("vertical"),
                 ),
             ),

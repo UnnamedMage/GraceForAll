@@ -18,3 +18,9 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Open code
+AGENTS.md
+.opencode/
+
+.eclipse/
