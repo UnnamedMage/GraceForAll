@@ -19,6 +19,7 @@ UninstallDisplayIcon={autopf}\GraceForAll\GraceForAll.exe
 ; Archivos del programa (se borrarán al desinstalar)
 Source: "dist\windows\GraceForAll.exe"; DestDir: "{autopf}\GraceForAll"; Flags: ignoreversion
 Source: "assets\icons\GraceForAll.ico"; DestDir: "{autopf}\GraceForAll"; Flags: ignoreversion recursesubdirs
+Source: "dist\defaults\*"; DestDir: "{autopf}\defaults"; Flags: ignoreversion recursesubdirs
 
 ; Archivos de datos en AppData (NO se borrarán al desinstalar)
 Source: "dist\defaults\backgrounds\*"; DestDir: "{localappdata}\GraceForAll\backgrounds"; Flags: onlyifdoesntexist uninsneveruninstall recursesubdirs
